@@ -28,6 +28,13 @@
   </dependencyManagement>
 
   <dependencies>
+    <!-- the makdown library -->
+    <dependency>
+      <groupId>org.commonmark</groupId>
+      <artifactId>commonmark</artifactId>
+      <version>0.30.0</version>
+    </dependency>
+
     <!-- junits -->
     <dependency>
       <groupId>org.junit.jupiter</groupId>
