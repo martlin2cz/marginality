@@ -1,0 +1,6 @@
+# ide files
+.idea
+
+# maven targets
+target
+
