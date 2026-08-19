@@ -1,9 +1,11 @@
 package cz.martlin.mgt.engine.testing;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 
 /**
  * Provides access to sample files for testing.
@@ -26,5 +28,17 @@ public class SampleFiles {
             throw new UncheckedIOException(e);
         }
     }
-    
+
+    public static File makeTemporary(String name) {
+        try {
+            var tempFile = File.createTempFile("sample_", "_" + name);
+            tempFile.deleteOnExit();
+            String content = read(name);
+            Files.writeString(tempFile.toPath(), content, StandardCharsets.UTF_8);
+            return tempFile;
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
 }
