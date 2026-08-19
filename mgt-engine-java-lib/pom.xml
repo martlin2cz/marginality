@@ -7,9 +7,8 @@
   <artifactId>marginality.engine</artifactId>
   <version>0.1-SNAPSHOT</version>
 
-  <name>marginality.engine</name>
-  <!-- FIXME change it to the project's website -->
-  <url>http://www.example.com</url>
+  <name>Marginality engine java library</name>
+  <url>https://github.com/martlin2cz/marginality</url>
 
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -29,6 +28,7 @@
   </dependencyManagement>
 
   <dependencies>
+    <!-- junits -->
     <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter-api</artifactId>
