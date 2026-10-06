@@ -16,11 +16,16 @@ import java.util.function.BiFunction;
  */
 public class DadListViewCell<E, DLN extends Node> extends ListCell<E> {
 
+    /** The list view this cell belongs to. */
+    private final DaDListView<E, DLN> view;
+
+
     /** The host cell control factory, producing the node rendering the item. */
-    private final BiFunction<ListView<E>, E, DLN> cellNodeFactory;
+    private final IDaDListCellControlFactory<E, DLN> cellNodeFactory;
 
     /** Builds the cell, rendered by the given cell control factory. */
-    public DadListViewCell(BiFunction<ListView<E>, E, DLN> cellControlFactory) {
+    public DadListViewCell(DaDListView<E, DLN> view, IDaDListCellControlFactory<E, DLN> cellControlFactory) {
+        this.view = view;
         this.cellNodeFactory = cellControlFactory;
     }
 
@@ -30,17 +35,23 @@ public class DadListViewCell<E, DLN extends Node> extends ListCell<E> {
     protected void updateItem(E item, boolean empty) {
         super.updateItem(item, empty);
 
-        if (item == null || empty) {
+        if (empty) {
             setGraphic(null);
         } else {
-            Node node = cellNodeFactory.apply(getListView(), item);
+            Node node = cellNodeFactory.createControl(view, item);
             setGraphic(node);
         }
     }
 
-    /** Builds the cell, rendered by the given cell control factory and decorated for drag-and-drop. */
-    public static <E, DLN extends Node> ListCell<E> create(DaDReorderSupport<E> reorderSupport, BiFunction<ListView<E>, E, DLN> cellControlFactory) {
-        DadListViewCell<E, DLN> cell = new DadListViewCell<>(cellControlFactory);
+    /**
+     * Builds a cell of the given list view, rendered by its current cell control factory and
+     * decorated for drag-and-drop by its reorder support.
+     */
+    public static <E, DLN extends Node> ListCell<E> create(DaDListView<E, DLN> view) {
+        DaDReorderSupport<E> reorderSupport = view.getReorderSupport();
+        IDaDListCellControlFactory<E, DLN> cellControlFactory = view.getCellControlFactory();
+
+        DadListViewCell<E, DLN> cell = new DadListViewCell<>(view, cellControlFactory);
 
         reorderSupport.decorate(cell);
 

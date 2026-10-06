@@ -1,0 +1,24 @@
+/* ==========================================================================
+   CrudListView.css - default styling for the CrudListView widget family.
+   Loaded by CrudListView itself (see its constructor), so the widget looks reasonable
+   wherever it's embedded without the host application needing to wire in a stylesheet.
+   ========================================================================== */
+
+/* A BorderPane (content in the center, remove button on the right), hence no alignment/spacing
+   here: those are set per child in CrudListItemBox. */
+
+.crud-list-view-item {
+}
+
+.crud-list-view-item-data-control {
+
+}
+
+.crud-list-view-item-remove-button {
+
+}
+
+.add-new-list-view-item {
+    -fx-alignment: center-left;
+    -fx-padding: 4;
+}

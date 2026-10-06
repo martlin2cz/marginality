@@ -1,5 +1,6 @@
 package cz.martlin.mgt.gui.testing;
 
+import cz.martlin.mgt.gui.crudlist.CrudListViewDemoApp;
 import cz.martlin.mgt.gui.helpers.dadlist.DaDListViewDemoApp;
 
 /**
@@ -17,6 +18,7 @@ public class TestingApp {
      * @param args unused
      */
     public static void main(String[] args) {
-        DaDListViewDemoApp.main(args);
+        // DaDListViewDemoApp.main(args);
+        CrudListViewDemoApp.main(args);
     }
 }

@@ -13,8 +13,8 @@ import javafx.scene.input.TransferMode;
 import javafx.scene.layout.Pane;
 
 /**
- * Drag-and-drop reordering engine behind {@link DaDListView}: decorates cells produced by the
- * host's cell factory with drag handlers so that a whole cell is its own drag handle, positions a
+ * Drag-and-drop reordering engine behind {@link DaDListView}: decorates the widget's cells
+ * ({@link DadListViewCell}) with drag handlers so that a whole cell is its own drag handle, positions a
  * {@link DaDListViewDropPlaceholder} over the boundary where the dragged item would land, and
  * mutates the list view's current items on drop (read live, so the items list may be replaced at
  * any time).
@@ -35,6 +35,9 @@ final class DaDReorderSupport<E> {
     /** CSS style class applied to a cell for as long as it's the one being dragged. */
     private static final String DRAGGING_STYLE_CLASS = "dad-list-view-cell-dragging";
 
+    /** The widget whose items get reordered. */
+    private final DaDListView<E, ?> view;
+
     /** The wrapped list view whose cells get decorated with drag handlers. */
     private final ListView<E> listView;
 
@@ -51,7 +54,8 @@ final class DaDReorderSupport<E> {
      * Builds the support for the given list view (whose cells get decorated and items reordered),
      * showing the given placeholder within the given overlay pane.
      */
-    public DaDReorderSupport(ListView<E> listView, DaDListViewDropPlaceholder placeholder, Pane overlayPane) {
+    public DaDReorderSupport(DaDListView<E, ?> view, ListView<E> listView, DaDListViewDropPlaceholder placeholder, Pane overlayPane) {
+        this.view = view;
         this.listView = listView;
         this.placeholder = placeholder;
         this.overlayPane = overlayPane;
@@ -111,7 +115,7 @@ final class DaDReorderSupport<E> {
             int hoveredIndex = resolveHoveredIndex(cell);
             boolean above = cell.isEmpty() || isAboveMiddle(cell, event.getY());
             int insertIndex = computeInsertIndex(dragSourceIndex, hoveredIndex, above);
-            moveItem(dragSourceIndex, insertIndex);
+            view.moveItem(dragSourceIndex, insertIndex);
             success = true;
         }
         hidePlaceholder();
@@ -178,19 +182,7 @@ final class DaDReorderSupport<E> {
         placeholder.setVisible(false);
     }
 
-    /**
-     * Moves an item within the list view's items (a plain remove+add, observable by anyone
-     * listening to that list). A no-op if the item would end up back where it started.
-     */
-    private void moveItem(int fromIndex, int insertIndex) {
-        if (fromIndex == insertIndex) {
-            return;
-        }
 
-        ObservableList<E> items = listView.getItems();
-        E moved = items.remove(fromIndex);
-        items.add(insertIndex, moved);
-    }
 
     /**
      * Computes where a dragged item ends up once dropped, given the index it started at and where

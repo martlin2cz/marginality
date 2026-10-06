@@ -9,8 +9,8 @@ import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
+import javafx.util.Callback;
 
-import java.util.function.BiFunction;
 
 /**
  * Reusable, generically-typed list view with drag-and-drop reordering, wrapping a plain
@@ -22,12 +22,12 @@ import java.util.function.BiFunction;
  * <p>Can be declared in FXML (via the no-arg constructor), with its {@link #itemsProperty() items}
  * and {@link #cellControlFactoryProperty() cellControlFactory} given as attributes, e.g. {@code
  * <DaDListView items="$controller.items" cellControlFactory="$controller.cellControlFactory"/>};
- * or built in code in one go, via {@link #DaDListView(BiFunction, ObservableList)}. There is no
+ * or built in code in one go, via {@link #DaDListView(IDaDListCellControlFactory, ObservableList)}. There is no
  * dedicated reorder notification: a reorder is a plain remove+add on the items list, so whoever
  * needs to react to it listens to that list.
  *
- * <p>The host customizes how an item is rendered/edited through a <em>cell control factory</em>:
- * a function producing, for a given item, the node shown as the content of that item's cell. The
+ * <p>The host customizes how an item is rendered/edited through a <em>cell control factory</em>
+ * ({@link IDaDListCellControlFactory}) producing, for a given item, the node shown as the content of that item's cell. The
  * cells themselves ({@link DadListViewCell}) are owned by this widget, which makes the whole cell
  * act as its own drag handle. It performs no other mutation (no add/remove/edit) and no
  * cross-list drag-and-drop — only reordering within the given list.
@@ -54,7 +54,7 @@ public final class DaDListView<E, DLN extends Node> extends StackPane {
     private final DaDReorderSupport<E> reorderSupport;
 
     /** The host cell control factory, producing the node rendering each item. */
-    private final ObjectProperty<BiFunction<ListView<E>, E, DLN>> cellControlFactoryProperty;
+    private final ObjectProperty<IDaDListCellControlFactory<E, DLN>> cellControlFactoryProperty;
 
     /**
      * Builds the widget with no items and no cell control factory; both are meant to be set
@@ -65,7 +65,7 @@ public final class DaDListView<E, DLN extends Node> extends StackPane {
         this.listView = new ListView<>();
         this.placeholder = new DaDListViewDropPlaceholder();
         this.overlayPane = createOverlayPane();
-        this.reorderSupport = new DaDReorderSupport<>(listView, placeholder, overlayPane);
+        this.reorderSupport = new DaDReorderSupport<>(this, listView, placeholder, overlayPane);
         this.cellControlFactoryProperty = new SimpleObjectProperty<>(this, "cellControlFactory");
 
         cellControlFactoryProperty.addListener((observable, oldFactory, newFactory) -> installCellFactory());
@@ -80,28 +80,37 @@ public final class DaDListView<E, DLN extends Node> extends StackPane {
      * Builds the widget with the given cell control factory and items, in this order, so that the
      * items are rendered by the given factory right away.
      */
-    public DaDListView(BiFunction<ListView<E>, E, DLN> cellFactory, ObservableList<E> items) {
+    public DaDListView(IDaDListCellControlFactory<E, DLN> cellFactory, ObservableList<E> items) {
         this();
 
         setCellControlFactory(cellFactory);
         setItems(items);
     }
 
+    /** Returns the drag-gesture engine decorating the list view's cells and reordering its items. */
+    protected DaDReorderSupport<E> getReorderSupport() {
+        return reorderSupport;
+    }
+
+    /** Returns the wrapped list view: the base, content/interaction layer of this widget. */
+    protected ListView<E> getListView() {
+        return listView;
+    }
     /**
      * Sets the cell control factory: the function producing, for the given list view and item, the
      * node shown as the content of that item's cell. Must be set before any item gets rendered.
      */
-    public void setCellControlFactory(BiFunction<ListView<E>, E, DLN> cellFactory) {
+    public void setCellControlFactory(IDaDListCellControlFactory<E, DLN> cellFactory) {
         this.cellControlFactoryProperty.set(cellFactory);
     }
 
     /** Returns the cell control factory, see {@link #setCellControlFactory}. */
-    public BiFunction<ListView<E>, E, DLN> getCellControlFactory() {
+    public IDaDListCellControlFactory<E, DLN> getCellControlFactory() {
         return cellControlFactoryProperty.get();
     }
 
     /** Returns the property holding the cell control factory, see {@link #setCellControlFactory}. */
-    public ObjectProperty<BiFunction<ListView<E>, E, DLN>> cellControlFactoryProperty() {
+    public ObjectProperty<IDaDListCellControlFactory<E, DLN>> cellControlFactoryProperty() {
         return cellControlFactoryProperty;
     }
 
@@ -128,20 +137,8 @@ public final class DaDListView<E, DLN extends Node> extends StackPane {
      * DadListViewCell}s rendered by the current cell control factory.
      */
     private void installCellFactory() {
-        BiFunction<ListView<E>, E, DLN> cellControlFactory = cellControlFactoryProperty.getValue();
-
-        listView.setCellFactory(view -> DadListViewCell.create(reorderSupport, cellControlFactory));
-    }
-
-
-    /**
-     * Returns the wrapped list view, as an escape hatch for configuration this widget doesn't
-     * expose directly (e.g. {@code setFixedCellSize}, the selection model, or height bindings).
-     * Do not call {@link ListView#setCellFactory} on it directly — doing so bypasses this widget's
-     * drag-and-drop wiring; use {@link #setCellControlFactory} instead.
-     */
-    public ListView<E> getListView() {
-        return listView;
+        Callback<ListView<E>, ListCell<E>> cellFactory = new ListViewCellFactory(this);
+        listView.setCellFactory(cellFactory);
     }
 
     /**
@@ -174,4 +171,35 @@ public final class DaDListView<E, DLN extends Node> extends StackPane {
         return pane;
     }
 
+    /**
+     * Moves an item within the list view's items (a plain remove+add, observable by anyone
+     * listening to that list). A no-op if the item would end up back where it started.
+     *
+     * @param fromIndex the current index of the item to move
+     * @param insertIndex the index to insert the item at, after it has been removed from {@code
+     *     fromIndex}
+     */
+    public void moveItem(int fromIndex, int insertIndex) {
+        if (fromIndex == insertIndex) {
+            return;
+        }
+
+        ObservableList<E> items = listView.getItems();
+        E moved = items.remove(fromIndex);
+        items.add(insertIndex, moved);
+    }
+
+    /** Cell factory producing drag-and-drop enabled {@link DadListViewCell}s rendered by the host's cell control factory. */
+    private class ListViewCellFactory<E, DLN extends Node> implements Callback<ListView<E>, ListCell<E>> {
+        private final DaDListView<E, DLN> view;
+
+        private ListViewCellFactory(DaDListView<E, DLN> view) {
+            this.view = view;
+        }
+
+        @Override
+        public ListCell<E> call(ListView<E> param) {
+            return DadListViewCell.create(view);
+        }
+    }
 }

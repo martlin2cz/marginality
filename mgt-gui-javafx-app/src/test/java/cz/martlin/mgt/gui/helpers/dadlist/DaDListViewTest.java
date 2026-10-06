@@ -99,7 +99,7 @@ class DaDListViewTest {
         DaDListView<String, Label> root = new DaDListView<String, Label>();
 
         root.setCellControlFactory((e, v) -> new Label(v));
-        root.setItems(FXCollections.observableList(SAMPLE_ITEMS));
+        root.setItems(FXCollections.observableArrayList(SAMPLE_ITEMS));
 
         return root;
     }

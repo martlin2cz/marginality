@@ -18,6 +18,8 @@
  *       javafx.collections.ObservableList} on drop.
  *   <li>{@link DaDListViewDropPlaceholder} — the standalone overlay
  *       node shown at the boundary where a dragged item would land.
+ *   <li>{@link IDaDListCellControlFactory} — the host's cell control factory, producing the node
+ *       rendering an item.
  * </ul>
  *
  * <p>The widget only ever reorders the given list in place (remove+insert), with no dedicated
