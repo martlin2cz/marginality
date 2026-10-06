@@ -1,0 +1,16 @@
+/* ==========================================================================
+   dadlist.css - default styling for the DaDListView widget family.
+   Loaded by DaDListView itself (see its constructor), so the widget looks reasonable
+   wherever it's embedded without the host application needing to wire in a stylesheet.
+   ========================================================================== */
+
+/* Shows where a dragged item will land once released. */
+.dad-list-view-drop-placeholder {
+    -fx-background-color: -fx-accent;
+    -fx-background-radius: 2;
+}
+
+/* Applied to a cell for as long as it's the one being dragged. */
+.dad-list-view-cell-dragging {
+    -fx-opacity: 0.85;
+}

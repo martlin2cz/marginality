@@ -81,6 +81,35 @@ public class JavaFxUtils {
         stage.show();
     }
 
+   /**
+    * Loads the FXML file of the given application and shows it as the scene of the given stage. The
+    * FXML file is the one named after the application's class, in the same package (e.g.
+    * {@code App.fxml} for the class {@code App}); unlike components, it is a plain FXML (not
+    * {@code fx:root}), with the application serving as its controller (so the FXML must not declare
+    * {@code fx:controller}, and the package must be opened to {@code javafx.fxml}).
+    *
+    * @param stage the stage to show the scene in
+    * @param app the application, acting as the controller
+    * @param initialWidth the initial width of the scene
+    * @param initialHeight the initial height of the scene
+    * @param title the title of the window
+    * @throws MgtJavaFxInitException if the FXML cannot be found or loaded
+    */
+    public static void showScene(Stage stage, Application app, double initialWidth, double initialHeight, String title) {
+        try {
+            URL resource = loadResource(app, "fxml");
+
+            FXMLLoader loader = new FXMLLoader(resource);
+            loader.setController(app);
+
+            Parent contents = loader.load();
+            showScene(stage, contents, initialWidth, initialHeight, title);
+        } catch (IOException e) {
+            throw new MgtJavaFxInitException("Failed to show scene", e);
+        }
+    }
+                                                         
+
     /**
      * Finds the resource file with the given suffix that belongs to the given owner (a component or the app).
      */

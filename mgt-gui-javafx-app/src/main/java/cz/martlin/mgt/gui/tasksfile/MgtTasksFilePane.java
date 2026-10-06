@@ -44,7 +44,7 @@ public class MgtTasksFilePane extends BorderPane {
         fileManipulator = TasklistManipulator.of(fileToOpen);
 
         headerView.setToFile(fileToOpen);
-        setToTasklist(fileManipulator);
+        setTo(fileManipulator);
     }
 
     /**
