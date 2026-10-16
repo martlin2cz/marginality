@@ -4,17 +4,23 @@
     <groupId>cz.martlin</groupId>
     <artifactId>marginality.gui</artifactId>
     <version>0.1-SNAPSHOT</version>
+
+    <name>marginality JavaFX GUI application</name>
+    <url>https://github.com/martlin2cz/marginality</url>
+
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>
     </properties>
     <dependencies>
+        <!-- javafx libraries -->
         <dependency>
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-controls</artifactId>
             <version>17.0.15</version>
         </dependency>
+
     </dependencies>
     <build>
         <plugins>
