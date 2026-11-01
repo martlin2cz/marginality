@@ -23,23 +23,19 @@ Java 17, Maven. Maven wrapper included.
 ## Architecture
 
 The module is JPMS-enabled (`src/main/java/module-info.java`, module name `cz.martlin.mgt.gui`). It
-currently `requires javafx.controls` and exports its single package.
+currently `requires javafx.controls` and exports some packages.
 
-### Use FXML for views
+### Components
 
-New screens/views should be built with **FXML**, not assembled programmatically in Java.
-
-- Put `.fxml` files under `src/main/resources`, mirroring the controller's package
-  (e.g. `cz/martlin/mgt/gui/<feature>/<Feature>View.fxml`).
-- Pair each FXML file with a controller class (`fx:controller` attribute) that holds `@FXML`-annotated
-  fields/handlers; keep controllers thin and delegate logic to the engine library's services.
-- Load views via `FXMLLoader` (e.g. `FXMLLoader.load(getClass().getResource(...))`), not by constructing the
-  node tree in code.
-- `module-info.java` must `requires javafx.fxml`, and any package containing an `fx:controller` class needs
-  `opens <package> to javafx.fxml` so the loader can reflectively access it.
+The UI is built from components that are their own controllers (`fx:root` FXML loaded via
+`JavaFxUtils.loadFxml(this)`), coordinated by their parents through `Consumer` callbacks. See
+[`../.claude/JAVAFX_CODE_STYLE.md`](../.claude/JAVAFX_CODE_STYLE.md) for how to create them, the data flow,
+naming, and the helpers.
 
 ## Code & test style
 
 See [`../.claude/JAVA_CODE_STYLE.md`](../.claude/JAVA_CODE_STYLE.md) for the code style (Google Java Style,
 Javadoc expectations, naming conventions, member ordering, no method chaining) and test style (naming,
-fixtures, round-trip testing) followed in this component.
+fixtures, round-trip testing) followed in this component, and
+[`../.claude/JAVAFX_CODE_STYLE.md`](../.claude/JAVAFX_CODE_STYLE.md) for the JavaFX-specific rules and
+exceptions.
