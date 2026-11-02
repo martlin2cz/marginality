@@ -6,7 +6,7 @@
 
 <fx:root xmlns="http://javafx.com/javafx"
          xmlns:fx="http://javafx.com/fxml"
-         type="cz.martlin.mgt.gui.tasklist.MgtTasklistView"
+         type="cz.martlin.mgt.gui.tasksfile.tasklist.MgtTasklistView"
          styleClass="tasklist-view">
 
     <TextField fx:id="nameField" styleClass="name" editable="false"/>

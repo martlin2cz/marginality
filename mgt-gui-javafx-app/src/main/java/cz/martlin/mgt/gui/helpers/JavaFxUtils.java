@@ -129,9 +129,10 @@ public class JavaFxUtils {
     }
 
     /**
-     * Ensures the model of component can be safelly used. Makes sure it's not null and it wasn't set before.
+     * Ensures the model of a component can be safely set: makes sure the new one is not null and that
+     * no model has been set before.
      *
-     * Usage:
+     * <p>Usage:
      * <pre>
      *     public void setModel(FooModel fooModel) {
      *         this.fooModel = JavaFxUtils.checkModel(this.fooModel, fooModel, "fooModel");
@@ -144,7 +145,7 @@ public class JavaFxUtils {
      * @param name the name of the model (for error messages)
      * @param <E> the type of the model
      * @return the new model
-     * @throws MgtJavaFxInitException already has a model or new model is null
+     * @throws MgtJavaFxInitException if already has a model or new model is null
      */
     public static <E> E checkModel(E existingModel, E newModel, String name) {
         try {
@@ -162,7 +163,7 @@ public class JavaFxUtils {
     }
 
     /**
-     * Ensures the model of component can be safelly used. Makes sure it's not null and it wasn't set before.
+     * Ensures the model of a component can be safely used: makes sure it is not null.
      *
      * Usage:
      * <pre>
@@ -177,12 +178,12 @@ public class JavaFxUtils {
      * @param name the name of the model (for error messages)
      * @param <E> the type of the model
      * @return the new model
-     * @throws MgtJavaFxInitException already has a model or new model is null
+     * @throws MgtJavaFxInitException if new model is null
      */
     public static <E> E checkModel(E newModel, String name) {
         try {
             if (newModel == null) {
-                throw new IllegalArgumentException(name + " cannot be nullt");
+                throw new IllegalArgumentException(name + " cannot be null");
             }
 
             return newModel;

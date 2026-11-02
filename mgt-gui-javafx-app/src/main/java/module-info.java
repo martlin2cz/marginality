@@ -4,9 +4,13 @@ module cz.martlin.mgt.gui {
 
     requires cz.martlin.mgt.engine;
 
-    opens cz.martlin.mgt.gui.tasklist to javafx.fxml;
+    opens cz.martlin.mgt.gui.tasksfile.tasklist to javafx.fxml;
+    opens cz.martlin.mgt.gui.tasksfile.header to javafx.fxml;
+    opens cz.martlin.mgt.gui.tasksfile to javafx.fxml;
 
     exports cz.martlin.mgt.gui.helpers;
-    exports cz.martlin.mgt.gui.tasklist;
+    exports cz.martlin.mgt.gui.tasksfile.tasklist;
+    exports cz.martlin.mgt.gui.tasksfile.header;
+    exports cz.martlin.mgt.gui.tasksfile;
     exports cz.martlin.mgt.gui.main;
 }

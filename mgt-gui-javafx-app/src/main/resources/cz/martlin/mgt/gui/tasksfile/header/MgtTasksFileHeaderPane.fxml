@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Button?>
+
+<fx:root xmlns="http://javafx.com/javafx"
+         xmlns:fx="http://javafx.com/fxml"
+         type="cz.martlin.mgt.gui.tasksfile.header.MgtTasksFileHeaderPane"
+         styleClass="tasks-file-header-view">
+
+    <center>
+        <Label fx:id="pathLabel" text="(no file loaded)" alignment="CENTER" />
+    </center>
+
+    <right>
+        <Button text="Open" onAction="#onOpen"/>
+    </right>
+    
+</fx:root>

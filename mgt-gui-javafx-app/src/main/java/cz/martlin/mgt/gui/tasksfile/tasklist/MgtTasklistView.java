@@ -1,4 +1,4 @@
-package cz.martlin.mgt.gui.tasklist;
+package cz.martlin.mgt.gui.tasksfile.tasklist;
 
 import cz.martlin.mgt.engine.datamodel.Tasklist;
 import cz.martlin.mgt.gui.helpers.JavaFxUtils;
@@ -15,7 +15,7 @@ import javafx.scene.layout.VBox;
 
 /**
  * Editor of a single {@link Tasklist}: its name, description and tasks. Starts empty; the tasklist
- * is {@link #setTasklist(Tasklist) set} exactly once, which binds the controls to it.
+ * is {@link #setTasklist(TasklistManipulator) set} exactly once, which binds the controls to it.
  */
 public class MgtTasklistView extends VBox {
 
@@ -42,12 +42,12 @@ public class MgtTasklistView extends VBox {
     }
 
     /**
-     * Sets the tasklist to edit and binds the controls to it. Can be called only once.
+     * Sets the tasklist to edit and binds the controls to it. To be called only once.
      *
      * @param tasklist the tasklist to edit
-     * @throws IllegalStateException if the tasklist has already been set
+     * @throws MgtJavaFxInitException if the tasklist is null
      */
-    public void setTasklist(Tasklist tasklist) {
+    public void setTasklist(TasklistManipulator tasklist) {
         JavaFxUtils.checkModel(tasklist, "tasklist");
 
         bindToTasklist(tasklist);
@@ -56,16 +56,15 @@ public class MgtTasklistView extends VBox {
     /**
      * Fills the controls from the tasklist.
      */
-    private void bindToTasklist(Tasklist tasklist) {
+    private void bindToTasklist(TasklistManipulator tasklist) {
         String name = tasklist.getName();
         nameField.setText(name);
 
         String description = tasklist.getDescription();
         descriptionArea.setText(description);
 
-        List<String> tasks = tasklist.getTasks();
-        ObservableList<String> items = FXCollections.observableList(tasks);
-        tasksList.setItems(items);
+        ObservableList<String> tasks = tasklist.getTasks();
+        tasksList.setItems(tasks);
     }
 
     /**

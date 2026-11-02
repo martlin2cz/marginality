@@ -1,14 +1,12 @@
 package cz.martlin.mgt.gui.main;
 
-import cz.martlin.mgt.engine.datamodel.Tasklist;
-import cz.martlin.mgt.engine.service.TasklistService;
+import cz.martlin.mgt.gui.tasksfile.MgtTasksFilePane;
 import cz.martlin.mgt.gui.helpers.JavaFxUtils;
-import cz.martlin.mgt.gui.tasklist.MgtTasklistView;
 import javafx.application.Application;
+import javafx.scene.Scene;
 import javafx.stage.Stage;
 
 import java.io.File;
-import java.io.IOException;
 
 
 /**
@@ -22,26 +20,26 @@ public class App extends Application {
 
     @Override
     public void start(Stage stage) {
-        Tasklist tasklist = loadTasklist();
+        File fileToOpen =  pickFileToOpen(stage);
 
-        MgtTasklistView pane = new MgtTasklistView();
-        pane.setTasklist(tasklist);
+        MgtTasksFilePane pane = new MgtTasksFilePane();
+        pane.openFile(fileToOpen);
 
         JavaFxUtils.showScene(stage, pane, INITIAL_WIDTH, INITIAL_HEIGHT, TITLE);
     }
 
-    private Tasklist loadTasklist() {
+    private File pickFileToOpen(Stage stage) {
         if (getParameters().getRaw().isEmpty()) {
-            throw new IllegalArgumentException("No path to tasklist provided");
+            return null;
         }
+
         String pathStr = getParameters().getRaw().get(0);
         File pathFile = new File(pathStr);
         if (!pathFile.isFile()) {
             throw new IllegalArgumentException("Provided path is not a file: " + pathFile);
         }
 
-        TasklistService service = new TasklistService();
-        return service.load(pathFile);
+        return pathFile;
     }
 
     public static void main(String[] args) {
