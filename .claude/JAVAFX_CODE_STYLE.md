@@ -18,13 +18,25 @@ everything there applies unless stated otherwise below.
 - The FXML file is named after the class and lives in the same package under `src/main/resources`
   (`cz/martlin/mgt/gui/foo/FooPane.java` ↔ `cz/martlin/mgt/gui/foo/FooPane.fxml`).
 - The FXML root is `<fx:root type="...FooPane">`, **without** `fx:controller`.
-- The constructor calls `JavaFxUtils.loadFxml(this)`, which finds the FXML file and uses the component
-  as both the root and the controller. Constructor arguments needed by `initialize()` must be assigned
-  to fields before that call.
-- Injected children are `private` fields annotated with `@FXML`; wiring that needs them goes into a
-  `private` `@FXML void initialize()`. FXML event handlers are `private` `@FXML` methods.
+- The no-arg constructor calls `JavaFxUtils.loadFxml(this)`, which finds the FXML file and uses the
+  component as both the root and the controller (and `JavaFxUtils.loadStylesheet(this)` for a
+  same-named `.css` file, if the component has one).
+- Injected children are `private` fields annotated with `@FXML`; model-independent wiring (cell
+  factories, handlers, ...) goes into a `private` `@FXML void initialize()`. FXML event handlers are
+  `private` `@FXML` methods.
+- Don't reference the model from FXML (`$controller.foo.bar`, `${...}`); it is not set yet at load time.
 - The package must be `opens ... to javafx.fxml` in `module-info.java`.
 - Keep styling out of FXML `style` attributes; prefer a stylesheet with style classes.
+
+### Component model
+
+- A component is usually an editor of exactly one model object (e.g. `MgtTasklistView` of a `Tasklist`).
+- The model field starts as `null`; the component has a no-arg constructor (so it can also be declared
+  in a parent's FXML).
+- The owner sets the model once via `setFoo(Foo)` (with an optional `getFoo()` next to it), at some point
+  after creating the component. The setter stores it and binds/wires the controls to it in a private `bindToFoo(Foo)`.
+- Setting the model a second time (or to `null`) is an error: throw an `IllegalStateException`
+  (resp. `NullPointerException`). To show another model object, create a new component.
 
 ## Data flow
 
@@ -66,6 +78,9 @@ Same as the Java code style, with these exceptions:
 - Member order: constants, fields, `@FXML` fields, constructors, the private
   `@FXML` `initialize()`, public API methods, event handlers, then helper and other private methods.
 
-## Helpers 
+## Helpers (`cz.martlin.mgt.gui.helpers`)
 
-Use available helpers.
+- `JavaFxUtils`: provides generic helpers and utilities fro the JavaFx (FXML loading, dialog showing, ...)
+- `FileDialogs`: file choosers for specific purposes
+- `MgtJavaFxInitException`: unchecked exception for failures while building the UI (e.g. FXML loading).
+- New generic, non-feature-specific JavaFX helpers belong here; feature logic does not.

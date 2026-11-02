@@ -1,0 +1,193 @@
+package cz.martlin.mgt.gui.helpers;
+
+import javafx.application.Application;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Control;
+import javafx.stage.Stage;
+import javafx.stage.Window;
+
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.net.URL;
+
+/**
+ * Utility class for JavaFX-related operations.
+ */
+public class JavaFxUtils {
+
+    private JavaFxUtils() {
+        // Private constructor to prevent instantiation
+    }
+
+    /**
+     * Loads the {@code fx:root} FXML file of the given component into it; the component serves both
+     * as the root and as the controller (so the FXML must not declare {@code fx:controller}). The
+     * FXML file is the one named after the component's class, in the same package (e.g.
+     * {@code Foo.fxml} for the class {@code Foo}).
+     *
+     * @param component the component to be populated and to act as the controller
+     * @throws MgtJavaFxInitException if the FXML cannot be found or loaded
+     */
+    public static void loadFxml(Parent component) throws MgtJavaFxInitException {
+        try {
+            URL resource = loadResource(component, "fxml");
+
+            FXMLLoader loader = new FXMLLoader(resource);
+            loader.setRoot(component);
+            loader.setController(component);
+
+            loader.load();
+        } catch (IOException e) {
+            throw new MgtJavaFxInitException("Failed to load FXML", e);
+        }
+    }
+
+    /**
+     * Loads the CSS file of the given component and adds it to the component's stylesheets. The CSS
+     * file is the one named after the component's class, in the same package (e.g. {@code Foo.css}
+     * for the class {@code Foo}).
+     *
+     * @param component the component to load the CSS for
+     * @throws MgtJavaFxInitException if the CSS cannot be found or loaded
+     */
+    public static void loadStylesheet(Parent component) {
+        try {
+            URL resource = loadResource(component, "css");
+
+            String cssUrl = resource.toExternalForm();
+            component.getStylesheets().add(cssUrl);
+        } catch (IOException e) {
+            throw new MgtJavaFxInitException("Failed to load CSS", e);
+        }
+    }
+
+    /**
+     * Shows the given contents as the scene of the given stage.
+     *
+     * @param stage the stage to show the scene in
+     * @param contents the root node of the scene (typically a component)
+     * @param initialWidth the initial width of the scene
+     * @param initialHeight the initial height of the scene
+     * @param title the title of the window
+     */
+    public static void showScene(Stage stage, Parent contents, double initialWidth, double initialHeight, String title) {
+        Scene scene = new Scene(contents, initialWidth, initialHeight);
+
+        stage.setTitle(title);
+        stage.setScene(scene);
+        stage.show();
+    }
+
+    /**
+     * Finds the resource file with the given suffix that belongs to the given owner (a component or the app).
+     */
+    private static URL loadResource(Object owner, String fileSuffix) throws FileNotFoundException {
+        Class<?> ownerClass = owner.getClass();
+        String viewFxmlPath = resourceFileName(ownerClass, fileSuffix);
+
+        URL resource = ownerClass.getResource(viewFxmlPath);
+        if (resource == null) {
+            throw new FileNotFoundException("Resource (" + fileSuffix + ") not found: " + viewFxmlPath + " for " + owner);
+        }
+        return resource;
+    }
+
+    /**
+     * Returns the current window associated with the given control.
+     * @param control the control from which to retrieve the current window
+     * @return the current window associated with the control
+     */
+    public static Window currentWindow(Control control) {
+        Scene scene = control.getScene();
+        return scene.getWindow();
+    }
+
+    /**
+     * Shows an error dialog.
+     *
+     * @param header the header text of the error dialog
+     * @param cause the exception that caused the error
+     */
+    public static void showError(String header, Exception cause) {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle("Error");
+        alert.setHeaderText(header);
+        alert.setContentText(cause.getMessage());
+        alert.showAndWait();
+    }
+
+    /**
+     * Returns the name of the resource file belonging to the given component class, relative to the
+     * class's package.
+     */
+    private static String resourceFileName(Class<?> componentClass, String fileSuffix) {
+        String className = componentClass.getSimpleName();
+        return className + "." + fileSuffix;
+    }
+
+    /**
+     * Ensures the model of component can be safelly used. Makes sure it's not null and it wasn't set before.
+     *
+     * Usage:
+     * <pre>
+     *     public void setModel(FooModel fooModel) {
+     *         this.fooModel = JavaFxUtils.checkModel(this.fooModel, fooModel, "fooModel");
+     *         // ...
+     *     }
+     * </pre>
+     *
+     * @param existingModel the existing model of the component
+     * @param newModel the new model to set
+     * @param name the name of the model (for error messages)
+     * @param <E> the type of the model
+     * @return the new model
+     * @throws MgtJavaFxInitException already has a model or new model is null
+     */
+    public static <E> E checkModel(E existingModel, E newModel, String name) {
+        try {
+            if (existingModel != null) {
+                throw new IllegalStateException("The " + name + " has already been set");
+            }
+            if (newModel == null) {
+                throw new IllegalArgumentException(name + " cannot be unset");
+            }
+
+            return newModel;
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            throw new MgtJavaFxInitException("Failed to use model: " + name, e);
+        }
+    }
+
+    /**
+     * Ensures the model of component can be safelly used. Makes sure it's not null and it wasn't set before.
+     *
+     * Usage:
+     * <pre>
+     *     public void setModel(FooModel fooModel) {
+     *         JavaFxUtils.checkModel(fooModel, "fooModel");
+     *         // ...
+     *         processModel(fooModel);
+     *     }
+     * </pre>
+     *
+     * @param newModel the new model to set
+     * @param name the name of the model (for error messages)
+     * @param <E> the type of the model
+     * @return the new model
+     * @throws MgtJavaFxInitException already has a model or new model is null
+     */
+    public static <E> E checkModel(E newModel, String name) {
+        try {
+            if (newModel == null) {
+                throw new IllegalArgumentException(name + " cannot be nullt");
+            }
+
+            return newModel;
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            throw new MgtJavaFxInitException("Failed to use model: " + name, e);
+        }
+    }
+}

@@ -14,10 +14,22 @@
         <maven.compiler.target>17</maven.compiler.target>
     </properties>
     <dependencies>
+        <!-- the engine library -->
+        <dependency>
+            <groupId>cz.martlin</groupId>
+            <artifactId>marginality.engine</artifactId>
+            <version>0.1-SNAPSHOT</version>
+        </dependency>
+
         <!-- javafx libraries -->
         <dependency>
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-controls</artifactId>
+            <version>17.0.15</version>
+        </dependency>
+        <dependency>
+            <groupId>org.openjfx</groupId>
+            <artifactId>javafx-fxml</artifactId>
             <version>17.0.15</version>
         </dependency>
 
@@ -42,7 +54,7 @@
                         <!-- Usage: mvn clean javafx:run -->
                         <id>default-cli</id>
                         <configuration>
-                            <mainClass>cz.martlin.mgt.gui.App</mainClass>
+                            <mainClass>cz.martlin.mgt.gui.main.App</mainClass>
                         </configuration>
                     </execution>
                 </executions>
