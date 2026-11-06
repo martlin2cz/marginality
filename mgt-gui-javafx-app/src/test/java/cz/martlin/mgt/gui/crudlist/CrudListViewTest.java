@@ -1,12 +1,12 @@
 package cz.martlin.mgt.gui.crudlist;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import cz.martlin.mgt.gui.helpers.JavaFxUtils;
 import cz.martlin.mgt.gui.helpers.crudlist.CrudListItemBox;
 import cz.martlin.mgt.gui.helpers.crudlist.CrudListView;
 import cz.martlin.mgt.gui.testing.JavaFxTestExtension;
-import java.util.Arrays;
 import java.util.List;
 import javafx.scene.Node;
 import javafx.scene.Parent;
@@ -58,14 +58,31 @@ class CrudListViewTest {
     void testAddItem(Stage stage) {
         CrudListView<String, TextField> crudListView = showDemo(stage);
 
+        TextField addTextField = findAddTextField(crudListView);
+        addTextField.setText("New item");
+
         Button addButton = findAddButton(crudListView);
         addButton.fire();
 
-        // the add button appends a null item for now (see AddNewListViewItem)
-        List<String> expectedItems = Arrays.asList(
-                "First item", "Second item", "Third item", "Fourth item", "Fifth item", null);
+        List<String> expectedItems = List.of(
+                "First item", "Second item", "Third item", "Fourth item", "Fifth item", "New item");
         List<String> actualItems = crudListView.getItems();
         assertEquals(expectedItems, actualItems);
+
+        TextField actualAddTextField = findAddTextField(crudListView);
+        String actualAddText = actualAddTextField.getText();
+        assertNull(actualAddText); // reset to a fresh control, created for the null value
+    }
+
+    @Test
+    void testAddItemWithoutValue(Stage stage) {
+        CrudListView<String, TextField> crudListView = showDemo(stage);
+
+        Button addButton = findAddButton(crudListView);
+        addButton.fire();
+
+        List<String> actualItems = crudListView.getItems();
+        assertEquals(SAMPLE_ITEMS, actualItems);
     }
 
     @Test
@@ -156,6 +173,12 @@ class CrudListViewTest {
     private Button findRemoveButton(CrudListView<String, TextField> crudListView, int index) {
         CrudListItemBox<String, TextField> itemBox = findItemBox(crudListView, index);
         return (Button) itemBox.getRight();
+    }
+
+    /** Finds the text field of the trailing "add new" widget. */
+    private TextField findAddTextField(CrudListView<String, TextField> crudListView) {
+        Node addNewItem = crudListView.lookup(".add-new-list-view-item");
+        return (TextField) addNewItem.lookup(".text-field");
     }
 
     /** Finds the add button of the trailing "add new" widget. */

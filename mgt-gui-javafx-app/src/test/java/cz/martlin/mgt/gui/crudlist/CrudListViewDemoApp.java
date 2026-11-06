@@ -1,11 +1,10 @@
 package cz.martlin.mgt.gui.crudlist;
 
 import cz.martlin.mgt.gui.helpers.JavaFxUtils;
-import cz.martlin.mgt.gui.helpers.crudlist.CrudListItemBox;
 import cz.martlin.mgt.gui.helpers.crudlist.CrudListView;
-import cz.martlin.mgt.gui.helpers.crudlist.CrudListViewHelpers;
 import cz.martlin.mgt.gui.helpers.crudlist.ICrudListViewDataControlFactory;
 import javafx.application.Application;
+import javafx.beans.property.ObjectProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ListChangeListener;
 import javafx.collections.ObservableList;
@@ -61,7 +60,7 @@ public class CrudListViewDemoApp extends Application {
      * @return the cell data control factory
      */
     public ICrudListViewDataControlFactory<String, TextField> getCellDataControlFactory() {
-        return (view, item, element, helpers) -> createCellDataControl(element, item, helpers);
+        return (view, itemValue) -> createCellDataControl(itemValue);
     }
 
     /**
@@ -74,13 +73,15 @@ public class CrudListViewDemoApp extends Application {
     }
 
     /**
-     * Creates the text field editing a single item.
+     * Creates the text field editing a single item (or the new one); sets the value of the box on
+     * every change.
      */
-    private TextField createCellDataControl(String element, CrudListItemBox<String, TextField> item, CrudListViewHelpers<String, TextField> helpers) {
+    private TextField createCellDataControl(ObjectProperty<String> itemValue) {
+        String element = itemValue.getValue();
         TextField textfield = new TextField(element);
 
         textfield.textProperty().addListener((observable, oldValue, newValue) -> {
-            helpers.changeItem(item, newValue);
+            itemValue.setValue(newValue);
         });
 
         return textfield;

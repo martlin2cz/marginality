@@ -1,11 +1,13 @@
 package cz.martlin.mgt.gui.helpers.crudlist;
 
+import javafx.beans.property.ObjectProperty;
 import javafx.scene.Node;
 
 /**
  * A factory producing the host's data control: the node rendering (and possibly editing) a model
- * item in a {@link CrudListView}. The produced node is placed into the item's {@link
- * CrudListItemBox}, next to its remove button.
+ * item in a {@link CrudListView}. The produced node is placed either into an item's
+ * {@link CrudListItemBox}, next to its remove button, or into the {@link AddNewListViewItem}, next
+ * to its add button.
  *
  * @param <E> the model item type
  * @param <CLN> the type of the node rendering the item
@@ -13,16 +15,14 @@ import javafx.scene.Node;
 @FunctionalInterface
 public interface ICrudListViewDataControlFactory<E, CLN extends Node> {
     /**
-     * Produces the node rendering the given model item in the given list view. To apply an edit,
-     * the node calls {@link CrudListViewHelpers#changeItem} with the given box.
+     * Produces the node rendering the given value of a row, initially holding the item ({@code
+     * null} in the "add new" row). On every edit, the node sets the new value to the given property;
+     * it does not need to know which kind of row it is in.
      *
-     * @param view      the list view hosting the item
-     * @param item      the box the produced node will be placed into
-     * @param element   the model item to render
-     * @param helpers the helpers for CRUD operations on the list view
+     * @param view      the list view hosting the row
+     * @param itemValue the value of the row the produced node will be placed into
      * @return a node rendering the item
      */
-    CLN createControl(CrudListView<E, CLN> view, CrudListItemBox<E, CLN> item, E element, CrudListViewHelpers<E, CLN> helpers);
-
+    CLN createControl(CrudListView<E, CLN> view, ObjectProperty<E> itemValue);
 
 }

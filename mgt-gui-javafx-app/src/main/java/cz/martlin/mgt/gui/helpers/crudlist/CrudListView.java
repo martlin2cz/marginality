@@ -9,6 +9,7 @@ import cz.martlin.mgt.gui.helpers.dadlist.IDaDListCellControlFactory;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.collections.ObservableList;
+import javafx.geometry.Insets;
 import javafx.scene.Node;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
@@ -22,13 +23,20 @@ import javafx.util.Callback;
  * and appends a trailing {@link AddNewListViewItem} for creating new items.
  *
  * <p>The host renders (and edits) the items by its {@link ICrudListViewDataControlFactory data
- * control factory}; the produced controls apply their edits via {@link
- * CrudListViewHelpers#changeItem}, using the helpers of this widget (see {@link #getHelpers()}).
+ * control factory}. The produced controls just set the edited value of their row; an item's {@link
+ * CrudListItemBox} applies it right away, via {@link CrudListViewHelpers#changeItem} (see {@link
+ * #getHelpers()}), while the {@link AddNewListViewItem} adds it on its add button click.
  *
  * @param <E> the model item type
  * @param <CLN> the type of the host's data control
  */
-public final class CrudListView<E, CLN extends Node> extends VBox{
+public final class CrudListView<E, CLN extends Node> extends VBox {
+
+    /**
+     * Margin around the add and remove button (a layout constraint of this pane, hence not settable via CSS),
+     * separating it from the data control.
+     */
+    protected static final Insets BUTTON_MARGIN = new Insets(0, 4, 0, 2);
 
     /**
      * The CRUD operations helper.
@@ -52,7 +60,6 @@ public final class CrudListView<E, CLN extends Node> extends VBox{
     private final ObjectProperty<ICrudListViewDataControlFactory<E, CLN>> cellDataControlFactory;
 
 
-
     /**
      * Builds the widget with no items and no data control factory; both are meant to be set
      * afterwards. Used by {@code FXMLLoader} when the widget is declared in FXML.
@@ -72,20 +79,23 @@ public final class CrudListView<E, CLN extends Node> extends VBox{
 
         this.daDListView = new DaDListView<>();
         this.helpers = new CrudListViewHelpers<>(this);
+        this.addNewListViewItem = new AddNewListViewItem<>(this, helpers);
 
-        this.cellDataControlFactory = new SimpleObjectProperty<>();
+        this.cellDataControlFactory = new SimpleObjectProperty<>(this, "cellDataControlFactory");
+
         cellDataControlFactory.addListener((obs, oldFactory, newFactory) -> {
             if (newFactory != null) {
-                IDaDListCellControlFactory<E, CrudListItemBox<E, CLN>> factory = new CrudListViewCellControlFactory<>(this);
-                daDListView.setCellControlFactory(factory);
+                IDaDListCellControlFactory<E, CrudListItemBox<E, CLN>> cellControlFactory = new DadListCellControlFactoryForCrudList<>(this, newFactory);
+                daDListView.setCellControlFactory(cellControlFactory);
+
+                addNewListViewItem.setCellControlFactory(newFactory);
             } else {
                 daDListView.setCellControlFactory(null);
+                addNewListViewItem.setCellControlFactory(null);
             }
         });
 
-        this.addNewListViewItem = new AddNewListViewItem<>(this.helpers);
-
-        getChildren().addAll(daDListView, addNewListViewItem);
+        this.getChildren().addAll(daDListView, addNewListViewItem);
 
         JavaFxUtils.loadStylesheet(this);
     }
@@ -139,17 +149,20 @@ public final class CrudListView<E, CLN extends Node> extends VBox{
      * @param <E> the model item type
      * @param <CLN> the type of the host's data control
      */
-    private static class CrudListViewCellControlFactory<E, CLN extends Node> implements IDaDListCellControlFactory<E, CrudListItemBox<E, CLN>> {
+    private static class DadListCellControlFactoryForCrudList<E, CLN extends Node> implements IDaDListCellControlFactory<E, CrudListItemBox<E, CLN>> {
 
-        private final CrudListView<E, CLN> view;
+        private final CrudListView<E, CLN> crudListView;
+        private final ICrudListViewDataControlFactory<E, CLN> dataControlFactory;
 
-        public CrudListViewCellControlFactory(CrudListView<E, CLN> view) {
-            this.view = view;
+
+        private DadListCellControlFactoryForCrudList(CrudListView<E, CLN> crudListView, ICrudListViewDataControlFactory<E, CLN> dataControlFactory) {
+            this.crudListView = crudListView;
+            this.dataControlFactory = dataControlFactory;
         }
 
         @Override
         public CrudListItemBox<E, CLN> createControl(DaDListView<E, CrudListItemBox<E, CLN>> view, E element) {
-            return new CrudListItemBox<>(this.view, element, this.view.getCellDataControlFactory());
+            return new CrudListItemBox<>(crudListView, element, dataControlFactory);
         }
 
     }
