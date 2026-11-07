@@ -6,6 +6,7 @@ import cz.martlin.mgt.gui.tasksfile.header.MgtTasksFileHeaderPane;
 import cz.martlin.mgt.gui.tasksfile.tasklist.MgtTasklistView;
 import cz.martlin.mgt.gui.tasksfile.tasklist.TasklistManipulator;
 import javafx.fxml.FXML;
+import javafx.scene.control.ButtonType;
 import javafx.scene.layout.BorderPane;
 
 import java.io.File;
@@ -31,42 +32,92 @@ public class MgtTasksFilePane extends BorderPane {
      */
     @FXML
     private void initialize() {
-        headerView.setOnFileSelected(this::openFile);
+        headerView.setOnFileChangeRequested(this::openFile);
+        headerView.setOnSaveRequested(this::saveChanges);
+
+        setTo(null);
     }
 
     /**
      * Opens the given file: makes it the opened one, shows it in the header and its tasklist in the
-     * center.
+     * center. If the currently opened file has unsaved changes, asks the user to save them first.
+     * Keeps the current file opened if the user cancels or the file cannot be loaded.
      *
      * @param fileToOpen the file to open
      */
     public void openFile(File fileToOpen) {
-        fileManipulator = TasklistManipulator.of(fileToOpen);
+        boolean saved = resolveUnsavedChanges();
+        if (!saved) {
+            return;
+        }
 
-        headerView.setToFile(fileToOpen);
-        setTo(fileManipulator);
+        TasksFileManipulator newFileManipulator;
+        try {
+            newFileManipulator = TasksFileManipulator.load(fileToOpen);
+        } catch (RuntimeException e) {
+            JavaFxUtils.showError("Failed to open " + fileToOpen, e);
+            return;
+        }
+
+        setTo(newFileManipulator);
     }
 
     /**
-     * Shows the tasklist of the given tasks file, or the placeholder if there is none.
+     * Makes sure no unsaved changes get lost, typically before closing the file: if there are any,
+     * asks the user whether to save them, and does so.
      *
-     * @param fileManipulator the tasks file to show, or {@code null} for none
+     * @return {@code true} if the file may be closed (no changes, changes saved or deliberately
+     *     discarded), {@code false} if the user cancelled or the save failed
      */
-    public void setTo(TasksFileManipulator fileManipulator) {
-        if (fileManipulator != null) {
-            setToTasklist(fileManipulator);
+    public boolean resolveUnsavedChanges() {
+        if (fileManipulator == null || !fileManipulator.isDirty()) {
+            return true;
+        }
+
+        ButtonType answer = JavaFxUtils.askYesNoCancel("Unsaved changes", "Save changes?");
+
+        if (answer == ButtonType.YES) {
+            return saveChanges();
+        } else if (answer == ButtonType.NO) {
+            return true;
         } else {
-            setToEmptyState();
+            return false;
         }
     }
 
     /**
-     * Loads the tasklist of the given tasks file and shows it in the center.
-     *
-     * @param fileManipulator the tasks file to show
+     * Saves the currently opened file, if any; returns whether it succeeded.
      */
-    public void setToTasklist(TasksFileManipulator fileManipulator) {
-        TasklistManipulator tasklistManipulator = fileManipulator.loadTasklist();
+    private boolean saveChanges() {
+        try {
+            fileManipulator.save();
+            return true;
+        } catch (RuntimeException e) {
+            JavaFxUtils.showError("Failed to save " + fileManipulator.getFile(), e);
+            return false;
+        }
+    }
+
+    /**
+     * Makes the given tasks file the opened one and shows it, or the placeholder if there is none.
+     */
+    private void setTo(TasksFileManipulator fileManipulator) {
+        this.fileManipulator = fileManipulator;
+
+        headerView.setFileManipulator(fileManipulator);
+
+        if (fileManipulator != null) {
+            setContentToTasklist(fileManipulator);
+        } else {
+            setContentToEmptyState();
+        }
+    }
+
+    /**
+     * Shows the tasklist of the given tasks file in the center.
+     */
+    private void setContentToTasklist(TasksFileManipulator fileManipulator) {
+        TasklistManipulator tasklistManipulator = fileManipulator.getTasklist();
 
         MgtTasklistView node = new MgtTasklistView();
         node.setTasklist(tasklistManipulator);
@@ -77,10 +128,9 @@ public class MgtTasksFilePane extends BorderPane {
     /**
      * Shows the placeholder in the center instead of a tasklist.
      */
-    public void setToEmptyState() {
+    private void setContentToEmptyState() {
         MgtTasksFileTasklistPlaceholderPane node = new MgtTasksFileTasklistPlaceholderPane();
         this.setCenter(node);
     }
-
 
 }

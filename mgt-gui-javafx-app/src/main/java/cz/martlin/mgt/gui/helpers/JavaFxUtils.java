@@ -5,6 +5,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.Control;
 import javafx.stage.Stage;
 import javafx.stage.Window;
@@ -12,6 +13,7 @@ import javafx.stage.Window;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.net.URL;
+import java.util.Optional;
 
 /**
  * Utility class for JavaFX-related operations.
@@ -146,6 +148,23 @@ public class JavaFxUtils {
         alert.setHeaderText(header);
         alert.setContentText(cause.getMessage());
         alert.showAndWait();
+    }
+
+    /**
+     * Shows a question dialog offering the Yes, No and Cancel answers.
+     *
+     * @param header the header text of the dialog
+     * @param question the question to ask
+     * @return {@link ButtonType#YES}, {@link ButtonType#NO}, or {@link ButtonType#CANCEL} (also when
+     *     the dialog gets closed without answering)
+     */
+    public static ButtonType askYesNoCancel(String header, String question) {
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION, question, ButtonType.YES, ButtonType.NO, ButtonType.CANCEL);
+        alert.setTitle("Question");
+        alert.setHeaderText(header);
+
+        Optional<ButtonType> answer = alert.showAndWait();
+        return answer.orElse(ButtonType.CANCEL);
     }
 
     /**

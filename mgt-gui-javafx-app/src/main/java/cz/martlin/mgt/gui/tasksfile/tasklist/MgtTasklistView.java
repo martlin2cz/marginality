@@ -4,6 +4,8 @@ import cz.martlin.mgt.engine.datamodel.Tasklist;
 import cz.martlin.mgt.gui.helpers.JavaFxUtils;
 import java.util.List;
 
+import cz.martlin.mgt.gui.helpers.crudlist.*;
+import javafx.beans.property.ObjectProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -19,6 +21,8 @@ import javafx.scene.layout.VBox;
  */
 public class MgtTasklistView extends VBox {
 
+    private TasklistTaskCrudListViewDataControlFactory dataControlFactory;
+
     @FXML
     private TextField nameField;
 
@@ -26,9 +30,11 @@ public class MgtTasklistView extends VBox {
     private TextArea descriptionArea;
 
     @FXML
-    private ListView<String> tasksList;
+    private CrudListView<String, TextField> tasksList;
 
     public MgtTasklistView() {
+         dataControlFactory = new TasklistTaskCrudListViewDataControlFactory();
+
         JavaFxUtils.loadFxml(this);
         JavaFxUtils.loadStylesheet(this);
     }
@@ -38,7 +44,7 @@ public class MgtTasklistView extends VBox {
      */
     @FXML
     private void initialize() {
-        tasksList.setCellFactory(listView -> createTaskCell());
+
     }
 
     /**
@@ -57,30 +63,30 @@ public class MgtTasklistView extends VBox {
      * Fills the controls from the tasklist.
      */
     private void bindToTasklist(TasklistManipulator tasklist) {
-        String name = tasklist.getName();
-        nameField.setText(name);
+        nameField.textProperty().bindBidirectional(tasklist.nameProperty());
 
-        String description = tasklist.getDescription();
-        descriptionArea.setText(description);
+        descriptionArea.textProperty().bindBidirectional(tasklist.descriptionProperty());
 
         ObservableList<String> tasks = tasklist.getTasks();
         tasksList.setItems(tasks);
     }
 
+    /** Returns the factory for creating controls for tasks in the list. */
+    public ICrudListViewDataControlFactory<String, TextField> getTaskControlFactory() {
+        return dataControlFactory;
+    }
+
     /**
-     * Creates a cell showing a single task.
+     * The factory for creating controls for tasks in the list. Creates a {@link TextField} for each task.
      */
-    private ListCell<String> createTaskCell() {
-        return new ListCell<>() {
-            @Override
-            protected void updateItem(String task, boolean empty) {
-                super.updateItem(task, empty);
-                if (empty || task == null) {
-                    setText(null);
-                } else {
-                    setText(task);
-                }
-            }
-        };
+    private class TasklistTaskCrudListViewDataControlFactory implements ICrudListViewDataControlFactory<String, TextField> {
+        @Override
+        public TextField createControl(CrudListView<String, TextField> view, ObjectProperty<String> value) {
+            TextField textField = new TextField();
+
+            textField.textProperty().bindBidirectional(value);
+
+            return textField;
+        }
     }
 }

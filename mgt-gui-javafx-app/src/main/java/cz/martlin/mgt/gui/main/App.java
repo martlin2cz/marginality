@@ -23,7 +23,16 @@ public class App extends Application {
         File fileToOpen =  pickFileToOpen(stage);
 
         MgtTasksFilePane pane = new MgtTasksFilePane();
-        pane.openFile(fileToOpen);
+        if (fileToOpen != null) {
+            pane.openFile(fileToOpen);
+        }
+
+        stage.setOnCloseRequest(event -> {
+            boolean saved = pane.resolveUnsavedChanges();
+            if (!saved) {
+                event.consume();
+            }
+        });
 
         JavaFxUtils.showScene(stage, pane, INITIAL_WIDTH, INITIAL_HEIGHT, TITLE);
     }

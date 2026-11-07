@@ -2,7 +2,11 @@ package cz.martlin.mgt.gui.tasksfile.header;
 
 import cz.martlin.mgt.gui.helpers.FileDialogs;
 import cz.martlin.mgt.gui.helpers.JavaFxUtils;
+import cz.martlin.mgt.gui.tasksfile.TasksFileManipulator;
+import javafx.beans.binding.BooleanBinding;
+import javafx.beans.property.ReadOnlyBooleanProperty;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.BorderPane;
@@ -14,38 +18,71 @@ import java.util.function.Consumer;
 /**
  * Header bar component showing the currently opened tasks file and an Open button. It holds no
  * state of its own: the file picked via Open is reported to the
- * {@link #setOnFileSelected(Consumer) handler}, and the owning pane tells it which file to
- * {@link #setToFile(File) show}.
+ * {@link #setOnFileChangeRequested(Consumer) handler}, and the owning pane tells it which file to
+ * {@link #setLabelToFile(File) show}.
  */
 public class MgtTasksFileHeaderPane extends BorderPane {
 
     private static final String NO_FILE_TEXT = "(no file loaded)";
 
-    private Consumer<File> onFileSelected = file -> { };
+    private Consumer<File> onFileChangeRequested = file -> { };
+    private Runnable onSaveRequested = () -> { };
+    //TODO on new file requested
+
+    private TasksFileManipulator fileManipulator;
 
     @FXML
     private Label pathLabel;
+
+    @FXML
+    private Button saveButton;
+
+    @FXML
+    private Button loadButton;
 
     public MgtTasksFileHeaderPane() {
         JavaFxUtils.loadFxml(this);
         JavaFxUtils.loadStylesheet(this);
     }
 
+
     /**
      * Sets the handler to be invoked with the file the user picked to open.
-     *
-     * @param onFileSelected the handler
      */
-    public void setOnFileSelected(Consumer<File> onFileSelected) {
-        this.onFileSelected = onFileSelected;
+    public void setOnFileChangeRequested(Consumer<File> onFileChangeRequested) {
+        this.onFileChangeRequested = onFileChangeRequested;
     }
 
     /**
-     * Shows the given file as the currently opened one.
-     *
-     * @param file the file to show, or {@code null} when none is opened
+     * Sets the handler to be invoked when the user clicks the Save button.
      */
-    public void setToFile(File file) {
+    public void setOnSaveRequested(Runnable onSaveRequested) {
+        this.onSaveRequested = onSaveRequested;
+    }
+
+    /**
+     * Sets the label to show the given file, or the placeholder if there is none.
+     *
+     * @param fileManipulator the file to show, or {@code null} for none
+     */
+    public void setFileManipulator(TasksFileManipulator fileManipulator) {
+        this.fileManipulator = fileManipulator;
+
+        populateFileManipulator(fileManipulator);
+    }
+
+    private void populateFileManipulator(TasksFileManipulator fileManipulator) {
+        if (fileManipulator != null) {
+            setLabelToFile(fileManipulator.getFile());
+            bindSaveButonEnablement(fileManipulator.dirtyProperty());
+        } else {
+            setLabelToFile(null);
+            bindSaveButonEnablement(null);
+        }
+    }
+
+
+    public void setLabelToFile(File file) {
         if (file != null) {
             String fileName = file.getName();
             pathLabel.setText(fileName);
@@ -56,6 +93,17 @@ public class MgtTasksFileHeaderPane extends BorderPane {
         } else {
             pathLabel.setText(NO_FILE_TEXT);
             pathLabel.setTooltip(null);
+        }
+    }
+
+
+    private void bindSaveButonEnablement(ReadOnlyBooleanProperty dirtyProperty) {
+        if (dirtyProperty != null) {
+            BooleanBinding saveDisabled = dirtyProperty.not();
+            saveButton.disableProperty().bind(saveDisabled);
+        } else {
+            saveButton.disableProperty().unbind();
+            saveButton.setDisable(true);
         }
     }
 
@@ -70,6 +118,11 @@ public class MgtTasksFileHeaderPane extends BorderPane {
             return;
         }
 
-        onFileSelected.accept(selectedFile);
+        onFileChangeRequested.accept(selectedFile);
+    }
+
+    @FXML
+    private void onSave() {
+        onSaveRequested.run();
     }
 }
