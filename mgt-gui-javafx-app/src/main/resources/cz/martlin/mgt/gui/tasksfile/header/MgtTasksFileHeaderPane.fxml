@@ -17,6 +17,7 @@
         <HBox>
             <Button fx:id="saveButton" text="Save" onAction="#onSave"/>
             <Button fx:id="openButton" text="Open" onAction="#onOpen"/>
+            <Button fx:id="newButton" text="New" onAction="#onNew"/>
         </HBox>
     </right>
     

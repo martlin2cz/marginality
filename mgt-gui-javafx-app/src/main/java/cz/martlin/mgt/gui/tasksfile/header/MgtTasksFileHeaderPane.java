@@ -16,18 +16,17 @@ import java.io.File;
 import java.util.function.Consumer;
 
 /**
- * Header bar component showing the currently opened tasks file and an Open button. It holds no
- * state of its own: the file picked via Open is reported to the
- * {@link #setOnFileChangeRequested(Consumer) handler}, and the owning pane tells it which file to
- * {@link #setLabelToFile(File) show}.
+ * Header bar component showing the currently opened tasks file and an action buttons for opening, creating and saving files.
+ * It is a dumb view: it does not know what file is currently opened, it just shows the file given to it
+ * and reports user actions to its handlers.
  */
 public class MgtTasksFileHeaderPane extends BorderPane {
 
     private static final String NO_FILE_TEXT = "(no file loaded)";
 
     private Consumer<File> onFileChangeRequested = file -> { };
+    private Consumer<File> onNewRequested = file -> { };
     private Runnable onSaveRequested = () -> { };
-    //TODO on new file requested
 
     private TasksFileManipulator fileManipulator;
 
@@ -40,6 +39,9 @@ public class MgtTasksFileHeaderPane extends BorderPane {
     @FXML
     private Button loadButton;
 
+    @FXML
+    private Button newButton;
+
     public MgtTasksFileHeaderPane() {
         JavaFxUtils.loadFxml(this);
         JavaFxUtils.loadStylesheet(this);
@@ -51,6 +53,13 @@ public class MgtTasksFileHeaderPane extends BorderPane {
      */
     public void setOnFileChangeRequested(Consumer<File> onFileChangeRequested) {
         this.onFileChangeRequested = onFileChangeRequested;
+    }
+
+    /**
+     * Sets the handler to be invoked with the file the user picked to create.
+     */
+    public void setOnNewRequested(Consumer<File> onNewRequested) {
+        this.onNewRequested = onNewRequested;
     }
 
     /**
@@ -124,5 +133,16 @@ public class MgtTasksFileHeaderPane extends BorderPane {
     @FXML
     private void onSave() {
         onSaveRequested.run();
+    }
+
+    @FXML
+    private void onNew() {
+        Window currentWindow = JavaFxUtils.currentWindow(pathLabel);
+        File selectedFile = FileDialogs.askForFileForWrite(currentWindow);
+        if (selectedFile == null) {
+            return;
+        }
+
+        onNewRequested.accept(selectedFile);
     }
 }

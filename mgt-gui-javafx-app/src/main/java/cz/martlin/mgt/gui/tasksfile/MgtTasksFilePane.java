@@ -33,6 +33,7 @@ public class MgtTasksFilePane extends BorderPane {
     @FXML
     private void initialize() {
         headerView.setOnFileChangeRequested(this::openFile);
+        headerView.setOnNewRequested(this::createNewFile);
         headerView.setOnSaveRequested(this::saveChanges);
 
         setTo(null);
@@ -56,6 +57,30 @@ public class MgtTasksFilePane extends BorderPane {
             newFileManipulator = TasksFileManipulator.load(fileToOpen);
         } catch (RuntimeException e) {
             JavaFxUtils.showError("Failed to open " + fileToOpen, e);
+            return;
+        }
+
+        setTo(newFileManipulator);
+    }
+
+    /**
+     * Creates a new file: makes it the opened one, shows it in the header and its tasklist in the
+     * center. If the currently opened file has unsaved changes, asks the user to save them first.
+     * Keeps the current file opened if the user cancels or the file cannot be created.
+     *
+     * @param fileToCreate the file to create
+     */
+    public void createNewFile(File fileToCreate) {
+        boolean saved = resolveUnsavedChanges();
+        if (!saved) {
+            return;
+        }
+
+        TasksFileManipulator newFileManipulator;
+        try {
+            newFileManipulator = TasksFileManipulator.createNew(fileToCreate);
+        } catch (RuntimeException e) {
+            JavaFxUtils.showError("Failed to create " + fileToCreate, e);
             return;
         }
 

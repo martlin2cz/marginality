@@ -28,7 +28,16 @@ public final class FileDialogs {
         return chooser.showOpenDialog(owner);
     }
 
-    // TODO: add the askForFileForWrite
+    /**
+     * Shows a file-save dialog restricted to Markdown files.
+     *
+     * @param currentWindow the window to own the dialog
+     * @return the selected file, or {@code null} if the user cancelled
+     */
+    public static File askForFileForWrite(Window currentWindow) {
+        FileChooser chooser = createFileChooser();
+        return chooser.showSaveDialog(currentWindow);
+    }
 
     /**
      * Creates the file chooser.
