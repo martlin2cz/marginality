@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ListView?>
+
+<?import cz.martlin.mgt.gui.helpers.crudlist.CrudListView?>
+<fx:root xmlns="http://javafx.com/javafx"
+         xmlns:fx="http://javafx.com/fxml"
+         type="cz.martlin.mgt.gui.tasksfile.tasklist.MgtTasklistView"
+         styleClass="tasklist-view">
+
+    <TextField fx:id="nameField" styleClass="name" />
+
+    <TextArea fx:id="descriptionArea" styleClass="description" wrapText="true" prefRowCount="4" />
+
+    <CrudListView fx:id="tasksList" styleClass="tasks-list" cellDataControlFactory="$controller.taskControlFactory" />
+
+</fx:root>

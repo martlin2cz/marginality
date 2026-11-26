@@ -1,0 +1,35 @@
+/* ==========================================================================
+   CrudListView.css - default styling for the CrudListView widget family.
+   Loaded by CrudListView itself (see its constructor), so the widget looks reasonable
+   wherever it's embedded without the host application needing to wire in a stylesheet.
+   ========================================================================== */
+
+/* Both rows are BorderPanes (data control in the center, button on the right), hence no
+   alignment/spacing here: those are set per child in CrudListItemBox and AddNewListViewItem. */
+
+.crud-list-view-item {
+    -fx-padding: 1;
+}
+
+.crud-list-view-item-data-control {
+
+}
+
+/* -fx-padding of a button is its inner padding (modena default: 4 8 4 8). The space around the
+   buttons is a margin, which is a layout constraint set in code (BUTTON_MARGIN). */
+.crud-list-view-item-remove-button {
+}
+
+/* Unlike the item boxes, the "add new" row is not wrapped in a list cell within the list view, so
+   its padding adds theirs up, to line up with them: 1px (as .crud-list-view-item) + the modena
+   .list-cell padding (0.25em 0.583em) + horizontally the 1px .list-view padding (its border). */
+.add-new-list-view-item {
+    -fx-padding: 0.333em 0.75em 0.333em 0.75em;
+}
+
+.add-new-list-view-item-data-control {
+
+}
+
+.add-new-list-view-item-add-button {
+}

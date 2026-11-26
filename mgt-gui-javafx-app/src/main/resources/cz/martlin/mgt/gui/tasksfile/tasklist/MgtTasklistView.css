@@ -1,0 +1,17 @@
+.tasklist-view {
+    -fx-padding: 8;
+    -fx-spacing: 8;
+}
+
+.name {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+}
+
+.description {
+
+}
+
+.tasks-list {
+
+}
